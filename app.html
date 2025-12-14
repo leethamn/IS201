@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>D&amp;Dle</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    #board {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
+      width: 260px;
+      margin: 20px auto;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      border: 2px solid #ccc;
+      height: 45px;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      background: white;
+    }
+
+    .correct {
+      background: #6aaa64;
+      color: white;
+      border-color: #6aaa64;
+    }
+
+    .present {
+      background: #c9b458;
+      color: white;
+      border-color: #c9b458;
+    }
+
+    .absent {
+      background: #787c7e;
+      color: white;
+      border-color: #787c7e;
+    }
+
+    #message {
+      font-size: 18px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>D&amp;Dle!</h1>
+  <div class="body">All words are D&amp;D 5e monsters</div>
+  <a class="body" href="scratch.html">Return to Scratch</a> 
+  <div id="board"></div>
+  <p id="message"></p>
+
+  <script>
+    // 🔤 Simple 5-letter word list
+    const WORDS = [
+      "mimic", "wight", "troll", "hydra", "fiend",
+      "slime", "ghoul", "ettin", "drake", "harpy",
+      "ghast", "demon", "gnoll", "slaad", "golem"
+    ];
+
+    // 🎲 Pick a random word
+    const WORD = WORDS[Math.floor(Math.random() * WORDS.length)];
+
+    const board = document.getElementById("board");
+    const message = document.getElementById("message");
+
+    let currentRow = 0;
+    let currentGuess = "";
+
+    // Create board
+    for (let i = 0; i < 6; i++) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      for (let j = 0; j < 5; j++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        row.appendChild(tile);
+      }
+      board.appendChild(row);
+    }
+
+    document.addEventListener("keydown", handleKey);
+
+    function handleKey(e) {
+      if (currentRow >= 6) return;
+
+      if (e.key === "Backspace") {
+        currentGuess = currentGuess.slice(0, -1);
+        updateRow();
+      }
+      else if (e.key === "Enter") {
+        if (currentGuess.length === 5) {
+          checkGuess();
+        }
+      }
+      else if (/^[a-zA-Z]$/.test(e.key) && currentGuess.length < 5) {
+        currentGuess += e.key.toLowerCase();
+        updateRow();
+      }
+    }
+
+    function updateRow() {
+      const row = board.children[currentRow];
+      [...row.children].forEach((tile, i) => {
+        tile.textContent = currentGuess[i] || "";
+      });
+    }
+
+    function checkGuess() {
+    const row = board.children[currentRow];
+
+    // Split words into arrays
+    const guess = currentGuess.split("");
+    const answer = WORD.split("");
+
+    // Track tile states
+    const states = Array(5).fill("absent");
+
+    // 🟩 First pass: correct letters
+    for (let i = 0; i < 5; i++) {
+      if (guess[i] === answer[i]) {
+        states[i] = "correct";
+        answer[i] = null; // remove matched letter
+        guess[i] = null;
+      }
+    }
+
+    // 🟨 Second pass: present letters
+    for (let i = 0; i < 5; i++) {
+      if (guess[i] && answer.includes(guess[i])) {
+        states[i] = "present";
+        answer[answer.indexOf(guess[i])] = null;
+      }
+    }
+
+    // Apply styles
+    [...row.children].forEach((tile, i) => {
+      tile.classList.add(states[i]);
+    });
+
+    // Win check
+    if (states.every(state => state === "correct")) {
+      message.textContent = "You win 🎉";
+      document.removeEventListener("keydown", handleKey);
+      return;
+    }
+
+    currentGuess = "";
+    currentRow++;
+
+    if (currentRow === 6) {
+      message.textContent = `Game over! The word was "${WORD}"`;
+    }
+  }
+
+  </script>
+</body>
+</html>

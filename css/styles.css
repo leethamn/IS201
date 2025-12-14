@@ -79,6 +79,11 @@
   --bs-highlight-bg: #fff3cd;
 }
 
+.list-header {
+  font-size: large;
+  font-weight: bold;
+}
+
 *,
 *::before,
 *::after {
